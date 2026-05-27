@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام كشوفات تقارير الحسم - ضرغام</title>
+    <style>
+        :root {
+            --sultan-purple-dark: #3a1a5b;
+            --sultan-purple-light: #5d2d91;
+            --sultan-gold: #d4af37;
+            --white: #ffffff;
+            --soft-grey: #f0f2f5;
+            --text-color: #333333;
+            --text-light: #e0e0e0;
+            --border-color: #cccccc;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--soft-grey);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background-color: var(--white);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .welcome-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .welcome-screen h1 {
+            color: var(--sultan-purple-dark);
+            margin-bottom: 30px;
+            font-size: 28px;
+            border-bottom: 3px solid var(--sultan-gold);
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+
+        .main-menu-btns {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .btn-main {
+            padding: 15px 35px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-create-new { background-color: var(--sultan-purple-light); color: var(--white); }
+        .btn-create-new:hover { background-color: var(--sultan-purple-dark); }
+        .btn-archive-main { background-color: var(--sultan-gold); color: var(--sultan-purple-dark); }
+        .btn-archive-main:hover { background-color: #b8952e; }
+
+        .header-panel {
+            background-color: var(--sultan-purple-dark);
+            color: var(--text-light);
+            padding: 20px;
+            border-radius: 6px;
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 4px solid var(--sultan-gold);
+        }
+
+        .header-panel h2, .header-panel h3 {
+            margin: 0 0 15px 0;
+            color: var(--sultan-gold);
+        }
+
+        .header-meta-inputs {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 6px;
+        }
+
+        .meta-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .meta-group label {
+            font-weight: bold;
+            color: var(--sultan-gold);
+            white-space: nowrap;
+        }
+
+        .meta-group input {
+            background-color: var(--white) !important;
+            border: 2px solid var(--sultan-gold);
+            color: #000000 !important;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .meta-group input:disabled {
+            background-color: rgba(58, 26, 91, 0.6) !important;
+            color: var(--sultan-gold) !important;
+            border-color: var(--sultan-gold);
+        }
+
+        .action-bar {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-add { background-color: var(--sultan-purple-light); color: var(--white); }
+        .btn-save { background-color: #2e7d32; color: var(--white); }
+        .btn-export { background-color: var(--sultan-gold); color: var(--sultan-purple-dark); }
+        .btn-import { background-color: #00897b; color: var(--white); }
+        .btn-back { background-color: #757575; color: var(--white); }
+
+        .archive-section { display: none; }
+        .archive-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .archive-table th { background-color: var(--sultan-purple-dark); color: var(--white); padding: 12px; }
+        .archive-table td { padding: 12px; border: 1px solid var(--border-color); text-align: center; }
+
+        .table-container { overflow-x: auto; margin-top: 10px; border: 1px solid var(--border-color); border-radius: 4px; }
+        table { width: 100%; border-collapse: collapse; text-align: center; font-size: 14px; }
+        th { background-color: var(--sultan-purple-dark); color: var(--white); padding: 12px 8px; font-weight: 600; border: 1px solid var(--sultan-purple-light); }
+        th.sub-header { background-color: var(--sultan-purple-light); font-size: 13px; }
+        td { padding: 6px; border: 1px solid var(--border-color); background-color: var(--white); }
+        tr:nth-child(even) td { background-color: #f9f9f9; }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid transparent;
+            background-color: transparent;
+            text-align: center;
+            font-size: 14px;
+            box-sizing: border-box;
+            color: var(--text-color);
+        }
+
+        .edit-mode input { border: 1px solid #999999; background-color: #ffffff; }
+        .col-seq { width: 50px; font-weight: bold; background-color: #eee !important; }
+        .col-red-text { color: #d32f2f; font-weight: bold; }
+        .status-message { margin-top: 10px; padding: 10px; border-radius: 4px; display: none; font-weight: bold; text-align: center; }
+        
+        #excelFileInput { display: none; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- 1. لوحة التحكم الرئيسية -->
+    <div id="mainDashboard" class="welcome-screen">
+        <h1>نظام كشوفات تقارير الحسم المالي</h1>
+        <div class="main-menu-btns">
+            <button class="btn-main btn-create-new" onclick="showCreateNewPage()">📝 إنشاء حقل جديد</button>
+            <button class="btn-main btn-archive-main" onclick="showArchivePage()">🗂️ المحفوظات</button>
+        </div>
+    </div>
+
+    <!-- 2. شاشة سجل المحفوظات -->
+    <div id="archiveSection" class="archive-section">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2>🗂️ الملفات المحفوظة بالنظام</h2>
+            <button class="btn btn-back" onclick="goToDashboard()">⬅️ العودة للرئيسية</button>
+        </div>
+        <table class="archive-table">
+            <thead>
+                <tr>
+                    <th>ت</th>
+                    <th>جهة الحسم</th>
+                    <th>التسلسل</th>
+                    <th>تاريخ ووقت الحفظ</th>
+                    <th>إجراءات التحكم</th>
+                </tr>
+            </thead>
+            <tbody id="archiveTableBody"></tbody>
+        </table>
+    </div>
+
+    <!-- 3. شاشة إدخال وتعديل الجدول والتقرير -->
+    <div id="reportSection" style="display: none;">
+        <div class="header-panel">
+            <h2>وزارة الدفاع - مديرية الرواتب</h2>
+            <h3>تقرير جهات الحسم</h3>
+            <div class="header-meta-inputs">
+                <div class="meta-group">
+                    <label>جهة الحسم:</label>
+                    <input type="text" id="metaHasm" value="مديرية تنفيذ الزهور" style="width: 180px;">
+                </div>
+                <div class="meta-group">
+                    <label>التسلسل:</label>
+                    <input type="text" id="metaSeq" value="104" style="width: 70px;">
+                </div>
+                <div class="meta-group">
+                    <label>التاريخ من:</label>
+                    <input type="text" id="metaDateFrom" value="2026/03/01" style="width: 110px;">
+                </div>
+                <div class="meta-group">
+                    <label>إلى:</label>
+                    <input type="text" id="metaDateTo" value="2026/03/31" style="width: 110px;">
+                </div>
+            </div>
+        </div>
+
+        <div class="action-bar">
+            <button class="btn btn-back" onclick="goToDashboard()">🏠 القائمة الرئيسية</button>
+            <button class="btn btn-add" onclick="addNewRow()">➕ إضافة سطر جديد</button>
+            <button class="btn" id="editToggleBtn" style="background-color: #d32f2f; color: white;" onclick="toggleEditMode()">🔒 قفل الحقول (عرض فقط)</button>
+            <button class="btn btn-save" onclick="saveCurrentReport()">💾 حفظ البيانات</button>
+            <button class="btn btn-export" onclick="exportToExcel()">📊 تصدير إلى إكسل بالألوان (Excel)</button>
+            <button class="btn btn-import" onclick="triggerImportClick()">📥 استيراد ملف الكشف (Excel)</button>
+            <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" onchange="handleExcelImport(event)">
+        </div>
+
+        <div id="statusMessage" class="status-message"></div>
+
+        <div class="table-container">
+            <table id="mainTable">
+                <thead>
+                    <tr>
+                        <th rowspan="2" style="width: 40px;">ت</th>
+                        <th class="sub-header">عمود1</th>
+                        <th class="sub-header">عمود2</th>
+                        <th class="sub-header">عمود3</th>
+                        <th class="sub-header">عمود4</th>
+                        <th class="sub-header">عمود5</th>
+                        <th class="sub-header">عمود6</th>
+                        <th class="sub-header">عمود7</th>
+                        <th class="sub-header">عمود8</th>
+                        <th class="sub-header">عمود9</th>
+                        <th class="sub-header">عمود10</th>
+                    </tr>
+                    <tr>
+                        <th>ت</th>
+                        <th>اسم المدين</th>
+                        <th>نوع</th>
+                        <th>اسم الدائن</th>
+                        <th>الاضبارة</th>
+                        <th>السنة</th>
+                        <th>مبلغ الحسم</th>
+                        <th>الرسم</th>
+                        <th>الأمانه</th>
+                        <th>إجراء</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody" class="edit-mode"></tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let isEditMode = true;
+    let currentActiveReportId = null;
+
+    function goToDashboard() {
+        document.getElementById('mainDashboard').style.display = "block";
+        document.getElementById('archiveSection').style.display = "none";
+        document.getElementById('reportSection').style.display = "none";
+    }
+
+    function showCreateNewPage() {
+        currentActiveReportId = null;
+        document.getElementById('mainDashboard').style.display = "none";
+        document.getElementById('archiveSection').style.display = "none";
+        document.getElementById('reportSection').style.display = "block";
+
+        document.getElementById('metaHasm').value = "";
+        document.getElementById('metaSeq').value = "";
+        document.getElementById('metaDateFrom').value = "";
+        document.getElementById('metaDateTo').value = "";
+        
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = "";
+        addNewRow();
+        setEditMode(true);
+    }
+
+    function showArchivePage() {
+        document.getElementById('mainDashboard').style.display = "none";
+        document.getElementById('reportSection').style.display = "none";
+        document.getElementById('archiveSection').style.display = "block";
+        renderArchiveList();
+    }
+
+    // دالة إنشاء السطر مع إضافة حدث الحساب والتقريب التلقائي عند إدخال مبلغ الحسم
+    function createRowElement(index, data = {}) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="col-seq">${index}</td>
+            <td><input type="text" class="cell-c1" value="${data.c1 || '9'}"></td>
+            <td><input type="text" class="cell-debtor" value="${data.debtor || ''}" placeholder="اسم المدين" oninput="handleRowInput(this)"></td>
+            <td><input type="text" class="cell-type" value="${data.type || ''}" placeholder="نوع"></td>
+            <td><input type="text" class="cell-creditor" value="${data.creditor || ''}" placeholder="اسم الدائن"></td>
+            <td><input type="text" class="cell-fileNo" value="${data.fileNo || ''}" placeholder="الاضبارة"></td>
+            <td><input type="text" class="cell-year" value="${data.year || ''}" placeholder="السنة"></td>
+            <td><input type="text" class="cell-amount col-red-text" value="${data.amount || ''}" placeholder="مبلغ الحسم" oninput="calculateFee(this)"></td>
+            <td><input type="text" class="cell-fee" value="${data.fee || ''}" placeholder="الرسم"></td>
+            <td><input type="text" class="cell-deposit" value="${data.deposit || ''}" placeholder="الأمانه"></td>
+            <td><button class="btn" style="background-color: #d32f2f; color:white; padding: 4px 8px; font-size: 12px;" onclick="deleteRow(this)">حذف</button></td>
+        `;
+        return tr;
+    }
+
+    // دالة احتساب الـ 3% والتقريب الفوري لأقرب 250 دينار عراقي
+    function calculateFee(inputElement) {
+        const row = inputElement.closest('tr');
+        const feeInput = row.querySelector('.cell-fee');
+        
+        // تنظيف القيمة المدخلة من أي فواصل أو أحرف مضافة والتحويل لرقم صحيح
+        let amount = parseFloat(inputElement.value.replace(/,/g, ''));
+        
+        if (!isNaN(amount) && amount > 0) {
+            // 1. حساب نسبة 3%
+            let exactFee = amount * 0.03;
+            
+            // 2. معادلة التقريب لأقرب 250 دينار بدون أي كسور غريبة
+            let roundedFee = Math.round(exactFee / 250) * 250;
+            
+            // وضع الناتج في خانة الرسم
+            feeInput.value = roundedFee;
+        } else {
+            feeInput.value = "";
+        }
+    }
+
+    function reindexRows() {
+        const rows = document.querySelectorAll('#tableBody tr');
+        rows.forEach((row, idx) => { row.querySelector('.col-seq').innerText = idx + 1; });
+    }
+
+    function addNewRow() {
+        const tbody = document.getElementById('tableBody');
+        const nextIndex = tbody.children.length + 1;
+        tbody.appendChild(createRowElement(nextIndex));
+        setEditMode(isEditMode);
+    }
+
+    function handleRowInput(inputElement) {
+        const row = inputElement.closest('tr');
+        const tbody = document.getElementById('tableBody');
+        if (row === tbody.lastElementChild && inputElement.value.trim() !== "") {
+            addNewRow();
+        }
+    }
+
+    function deleteRow(button) {
+        button.closest('tr').remove();
+        reindexRows();
+    }
+
+    function setEditMode(editable) {
+        isEditMode = editable;
+        const tableInputs = document.querySelectorAll('#tableBody input, #tableBody button');
+        const metaInputs = document.querySelectorAll('.header-meta-inputs input');
+        const toggleBtn = document.getElementById('editToggleBtn');
+        const tbody = document.getElementById('tableBody');
+
+        tableInputs.forEach(input => { input.disabled = !editable; });
+        metaInputs.forEach(input => { input.disabled = !editable; });
+
+        if (editable) {
+            tbody.classList.add('edit-mode');
+            toggleBtn.innerText = "🔒 قفل الحقول (عرض فقط)";
+            toggleBtn.style.backgroundColor = "#d32f2f";
+        } else {
+            tbody.classList.remove('edit-mode');
+            toggleBtn.innerText = "🔓 تفعيل التعديل كلياً";
+            toggleBtn.style.backgroundColor = "#0288d1";
+        }
+    }
+
+    function toggleEditMode() { setEditMode(!isEditMode); }
+
+    function saveCurrentReport() {
+        const vHasm = document.getElementById('metaHasm').value.trim() || "جهة غير مسمى";
+        const vSeq = document.getElementById('metaSeq').value.trim() || "0";
+        const vFrom = document.getElementById('metaDateFrom').value.trim();
+        const vTo = document.getElementById('metaDateTo').value.trim();
+
+        const rows = document.querySelectorAll('#tableBody tr');
+        const dataArr = [];
+        rows.forEach(row => {
+            const debtor = row.querySelector('.cell-debtor').value.trim();
+            if(debtor) {
+                dataArr.push({
+                    c1: row.querySelector('.cell-c1').value,
+                    debtor: debtor,
+                    type: row.querySelector('.cell-type').value,
+                    creditor: row.querySelector('.cell-creditor').value,
+                    fileNo: row.querySelector('.cell-fileNo').value,
+                    year: row.querySelector('.cell-year').value,
+                    amount: row.querySelector('.cell-amount').value,
+                    fee: row.querySelector('.cell-fee').value,
+                    deposit: row.querySelector('.cell-deposit').value
+                });
+            }
+        });
+
+        let archive = JSON.parse(localStorage.getItem('sultan_archive_reports')) || [];
+        const timestamp = new Date().toLocaleString('ar-IQ', { hour12: true });
+
+        if(currentActiveReportId) {
+            const index = archive.findIndex(r => r.id === currentActiveReportId);
+            if(index !== -1) {
+                archive[index].hasm = vHasm;
+                archive[index].seq = vSeq;
+                archive[index].dateFrom = vFrom;
+                archive[index].dateTo = vTo;
+                archive[index].savedAt = timestamp + " (معدّل)";
+                archive[index].rows = dataArr;
+            }
+        } else {
+            const newReport = {
+                id: 'report_' + Date.now(),
+                hasm: vHasm,
+                seq: vSeq,
+                dateFrom: vFrom,
+                dateTo: vTo,
+                savedAt: timestamp,
+                rows: dataArr
+            };
+            currentActiveReportId = newReport.id;
+            archive.push(newReport);
+        }
+
+        localStorage.setItem('sultan_archive_reports', JSON.stringify(archive));
+        showStatus("💾 تم حفظ البيانات بنجاح!", "#2e7d32");
+    }
+
+    function renderArchiveList() {
+        const archive = JSON.parse(localStorage.getItem('sultan_archive_reports')) || [];
+        const tbody = document.getElementById('archiveTableBody');
+        tbody.innerHTML = "";
+
+        if(archive.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="5" style="color: #666; padding: 20px;">لا توجد ملفات محفوظة حالياً.</td></tr>`;
+            return;
+        }
+
+        archive.forEach((report, index) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><b>${index + 1}</b></td>
+                <td>${report.hasm}</td>
+                <td>${report.seq}</td>
+                <td style="direction: ltr;">${report.savedAt}</td>
+                <td>
+                    <button style="background-color:#0288d1; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;" onclick="viewReportFromArchive('${report.id}')">👁️ فتح</button>
+                    <button style="background-color:#d32f2f; color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;" onclick="deleteReportFromArchive('${report.id}')">🗑️ حذف</button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function viewReportFromArchive(id) {
+        const archive = JSON.parse(localStorage.getItem('sultan_archive_reports')) || [];
+        const report = archive.find(r => r.id === id);
+        if(!report) return;
+
+        currentActiveReportId = report.id;
+        document.getElementById('archiveSection').style.display = "none";
+        document.getElementById('reportSection').style.display = "block";
+
+        document.getElementById('metaHasm').value = report.hasm;
+        document.getElementById('metaSeq').value = report.seq;
+        document.getElementById('metaDateFrom').value = report.dateFrom;
+        document.getElementById('metaDateTo').value = report.dateTo;
+
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = "";
+
+        if(report.rows && report.rows.length > 0) {
+            report.rows.forEach((rowData, idx) => {
+                tbody.appendChild(createRowElement(idx + 1, rowData));
+            });
+        }
+        addNewRow();
+        reindexRows();
+        setEditMode(false);
+    }
+
+    function deleteReportFromArchive(id) {
+        if(confirm("هل أنت متأكد من الحذف؟")) {
+            let archive = JSON.parse(localStorage.getItem('sultan_archive_reports')) || [];
+            archive = archive.filter(r => r.id !== id);
+            localStorage.setItem('sultan_archive_reports', JSON.stringify(archive));
+            renderArchiveList();
+        }
+    }
+
+    function showStatus(msg, bgColor) {
+        const status = document.getElementById('statusMessage');
+        status.innerText = msg; status.style.backgroundColor = bgColor; status.style.color = "white";
+        status.style.display = "block";
+    }
+
+    function hideStatus() {
+        document.getElementById('statusMessage').style.display = "none";
+    }
+
+    function exportToExcel() {
+        const vHasm = document.getElementById('metaHasm').value;
+        const vSeq = document.getElementById('metaSeq').value;
+        const vFrom = document.getElementById('metaDateFrom').value;
+        const vTo = document.getElementById('metaDateTo').value;
+
+        const wb = XLSX.utils.book_new();
+        const ws = {};
+
+        ws['!views'] = [{ RTL: true }];
+
+        const styleHeaderMain = {
+            fill: { fgColor: { rgb: "3A1A5B" } },
+            font: { name: "Segoe UI", bold: true, color: { rgb: "D4AF37" }, size: 14 },
+            alignment: { horizontal: "center", vertical: "center" }
+        };
+
+        const styleHeaderSub = {
+            fill: { fgColor: { rgb: "5D2D91" } },
+            font: { name: "Segoe UI", bold: true, color: { rgb: "FFFFFF" }, size: 11 },
+            alignment: { horizontal: "center", vertical: "center" },
+            border: {
+                top: { style: "thin", color: { rgb: "CCCCCC" } },
+                bottom: { style: "thin", color: { rgb: "CCCCCC" } },
+                left: { style: "thin", color: { rgb: "CCCCCC" } },
+                right: { style: "thin", color: { rgb: "CCCCCC" } }
+            }
+        };
+
+        const styleMetaRow = {
+            fill: { fgColor: { rgb: "F0F2F5" } },
+            font: { name: "Segoe UI", bold: true, color: { rgb: "333333" }, size: 11 },
+            alignment: { horizontal: "center", vertical: "center" }
+        };
+
+        const borderThin = {
+            top: { style: "thin", color: { rgb: "CCCCCC" } },
+            bottom: { style: "thin", color: { rgb: "CCCCCC" } },
+            left: { style: "thin", color: { rgb: "CCCCCC" } },
+            right: { style: "thin", color: { rgb: "CCCCCC" } }
+        };
+
+        function createCell(val, styleObj) {
+            return { v: val, t: (typeof val === 'number' ? 'n' : 's'), s: styleObj };
+        }
+
+        ws['A1'] = createCell("وزارة الدفاع - مديرية الرواتب", styleHeaderMain);
+        ws['A2'] = createCell("تقرير جهات الحسم", styleHeaderMain);
+
+        ws['A3'] = createCell("جهة الحسم:", styleMetaRow);
+        ws['B3'] = createCell(vHasm, styleMetaRow);
+        ws['C3'] = createCell("التسلسل:", styleMetaRow);
+        ws['D3'] = createCell(vSeq, styleMetaRow);
+        ws['E3'] = createCell("التاريخ:", styleMetaRow);
+        ws['F3'] = createCell(`من ${vFrom} إلى ${vTo}`, styleMetaRow);
+
+        ws['!merges'] = [
+            { s: { r: 0, c: 0 }, e: { r: 0, c: 9 } },
+            { s: { r: 1, c: 0 }, e: { r: 1, c: 9 } },
+            { s: { r: 2, c: 5 }, e: { r: 2, c: 9 } }
+        ];
+
+        const subHeaders1 = ["عمود1", "عمود2", "عمود3", "عمود4", "عمود5", "عمود6", "عمود7", "عمود8", "عمود9", "عمود10"];
+        const subHeaders2 = ["ت", "ت", "اسم المدين", "نوع", "اسم الدائن", "الاضبارة", "السنة", "مبلغ الحسم", "الرسم", "الأمانه"];
+
+        subHeaders1.forEach((h, i) => { ws[XLSX.utils.encode_cell({ r: 4, c: i })] = createCell(h, styleHeaderSub); });
+        subHeaders2.forEach((h, i) => { ws[XLSX.utils.encode_cell({ r: 5, c: i })] = createCell(h, styleHeaderSub); });
+
+        const htmlRows = document.querySelectorAll('#tableBody tr');
+        let counter = 1;
+        let currentExcelRow = 6;
+
+        htmlRows.forEach(row => {
+            const debtor = row.querySelector('.cell-debtor').value.trim();
+            if (debtor) {
+                const rowBgColor = (counter % 2 === 0) ? "F9F9F9" : "FFFFFF";
+                
+                const styleNormalCell = {
+                    fill: { fgColor: { rgb: rowBgColor } },
+                    font: { name: "Segoe UI", size: 11, color: { rgb: "333333" } },
+                    alignment: { horizontal: "center", vertical: "center" },
+                    border: borderThin
+                };
+
+                const styleAmountCell = {
+                    fill: { fgColor: { rgb: rowBgColor } },
+                    font: { name: "Segoe UI", size: 11, bold: true, color: { rgb: "D32F2F" } },
+                    alignment: { horizontal: "center", vertical: "center" },
+                    border: borderThin
+                };
+
+                const styleSeqCell = {
+                    fill: { fgColor: { rgb: "EEEEEE" } },
+                    font: { name: "Segoe UI", bold: true, size: 11 },
+                    alignment: { horizontal: "center", vertical: "center" },
+                    border: borderThin
+                };
+
+                ws[XLSX.utils.encode_cell({ r: currentExcelRow, c: 0 })] = createCell(counter, styleSeqCell);
+                ws[XLSX.utils.encode_cell({ r: currentExcelRow, c: 1 })] = createCell(row.querySelector('.cell-c1').value, styleNormalCell);
+                ws[XLSX.utils.encode_cell({ r: currentExcelRow, c: 2 })] = createCell(debtor, styleNormalCell);
+                ws[XLSX.utils.encode_cell({ r: currentExcelRow, c: 3 })] = createCell(row.querySelector('.cell-type').value, styleNormalCell);
+                ws[XLSX.utils.encode_cell({ r: currentExcelRow, c: 4 })] = createCell(row.querySelector('.cell-creditor').value, styleNormalCell);
+                ws[XLSX.utils.encode_cell({ r: currentExcelRow, c: 5 })] = createCell(row.querySelector('.cell-fileNo').value, styleNormalCell);
+                ws[XLSX.utils.encode_cell({ r: currentExcelRow, c: 6 })] = createCell(row.querySelector('.cell-year').value, styleNormalCell);
+                ws[XLSX.utils.encode_cell({ r: currentExcelRow, c: 7 })] = createCell(row.querySelector('.cell-amount').value, styleAmountCell);
+                ws[XLSX.utils.encode_cell({ r: currentExcelRow, c: 8 })] = createCell(row.querySelector('.cell-fee').value, styleNormalCell);
+                ws[XLSX.utils.encode_cell({ r: currentExcelRow, c: 9 })] = createCell(row.querySelector('.cell-deposit').value, styleNormalCell);
+
+                counter++;
+                currentExcelRow++;
+            }
+        });
+
+        ws['!ref'] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: currentExcelRow - 1, c: 9 } });
+        ws['!cols'] = [{ wch: 6 }, { wch: 6 }, { wch: 25 }, { wch: 12 }, { wch: 22 }, { wch: 12 }, { wch: 10 }, { wch: 15 }, { wch: 12 }, { wch: 15 }];
+
+        XLSX.utils.book_append_sheet(wb, ws, "تقرير الحسم المالي");
+        XLSX.writeFile(wb, `تقرير_حسم_ملون_${vHasm || 'جديد'}.xlsx`);
+    }
+
+    function triggerImportClick() {
+        document.getElementById('excelFileInput').click();
+    }
+
+    function handleExcelImport(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        showStatus("📥 جاري تحليل وقراءة كشف الإكسل رقمياً...", "#3a1a5b");
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const worksheet = workbook.Sheets[workbook.SheetNames[0]];
+                const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                
+                if (jsonData.length < 6) {
+                    alert("بنية ملف كشف الحسم غير مطابقة أو فارغة.");
+                    hideStatus();
+                    return;
+                }
+
+                if (jsonData[2] && jsonData[2][1]) document.getElementById('metaHasm').value = jsonData[2][1];
+                if (jsonData[2] && jsonData[2][3]) document.getElementById('metaSeq').value = jsonData[2][3];
+
+                const tbody = document.getElementById('tableBody');
+                tbody.innerHTML = "";
+                let importCounter = 0;
+
+                for (let i = 6; i < jsonData.length; i++) {
+                    const rowData = jsonData[i];
+                    
+                    if (rowData && rowData[2] && rowData[2].toString().trim() !== "") {
+                        importCounter++;
+                        
+                        // احتساب تقريب الرسم للملفات المستوردة أيضاً لضمان جاهزيتها
+                        let importedAmount = parseFloat(rowData[7]) || 0;
+                        let computedFee = "";
+                        if(importedAmount > 0) {
+                            computedFee = Math.round((importedAmount * 0.03) / 250) * 250;
+                        }
+
+                        tbody.appendChild(createRowElement(importCounter, {
+                            c1: rowData[1] || '9',
+                            debtor: rowData[2],
+                            type: rowData[3] || '',
+                            creditor: rowData[4] || '',
+                            fileNo: rowData[5] || '',
+                            year: rowData[6] || '',
+                            amount: rowData[7] || '',
+                            fee: rowData[8] || computedFee, // يستعمل المحسوب في حال كان فارغاً بالملف المستورد
+                            deposit: rowData[9] || ''
+                        }));
+                    }
+                }
+
+                addNewRow();
+                reindexRows();
+                setEditMode(true);
+                showStatus(`📥 تم استيراد عدد (${importCounter}) اسم من الكشف بنجاح كامل!`, "#2e7d32");
+                setTimeout(hideStatus, 4000);
+            } catch (err) {
+                alert("حدث خطأ أثناء فحص ملف الـ Excel، يرجى سحب الملف المباشر الأصلي.");
+                hideStatus();
+            }
+        };
+        reader.readAsArrayBuffer(file);
+        event.target.value = ""; 
+    }
+</script>
+</body>
+</html>
